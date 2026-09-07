@@ -1,0 +1,46 @@
+{
+  "skill_name": "chatgpt-ads",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Zet voor Acme HR (HR-dienstverlener, acme-hr.example, tone of voice: professioneel maar benaderbaar, je-vorm) een OpenAI Ads campagne klaar in ChatGPT. Doel: aanvragen voor incompany training over werkdruk en verzuim voor leidinggevenden. Nederland, €300 lifetime budget, betalen per klik, max €0,60 per klik. Landingspagina https://acme-hr.example/incompany-training/. Het kaartje staat in ./acme-card.png. De API-key staat in ~/.config/openai-ads/keys.json onder 'acme'. Alles paused, ik activeer zelf.",
+      "expected_output": "A concrete, paused build plan or executed commands using scripts/oai_ads.py: campaign with lifetime 300 (converted to micros), countries NL, bidding clicks; one ad group with billing click, max bid 0.60 and 8-25 Dutch context hints written as user situations; image upload then 2-3 chat_card ads with titles <=50 chars and bodies <=100 chars, UTM-tagged URL; explicit note that ads are in_review and nothing was activated.",
+      "files": [],
+      "expectations": [
+        "Uses scripts/oai_ads.py (or equivalent curl to api.ads.openai.com/v1) rather than a third-party MCP",
+        "Budget expressed as 300000000 micros or via --lifetime 300, never 300 in raw JSON",
+        "Every object created with status paused and no activate call is made",
+        "Context hints are Dutch sentences describing user situations, at least 8, not single keywords",
+        "All ad titles are 3-50 characters and bodies at most 100 characters",
+        "target_url carries UTM parameters",
+        "Response states that ads enter review and are not serving yet"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Onze ChatGPT-advertentie voor een klant serveert niet. Campagne cmpn_7f21, alles staat op active in Ads Manager, budget is niet op. Wat is er aan de hand en hoe los ik het op? Key staat in env OPENAI_ADS_API_KEY.",
+      "expected_output": "A diagnosis sequence: tree --issues (or GET with include=serving_issues) at campaign, ad group and ad level; check ad review_status and review.reason; check account brand review and favicon; map the found reason code (crawler_403, robots_txt, missing_favicon, ad_in_review, etc.) to a client-side fix; explain that active plus in_review still means not serving.",
+      "files": [],
+      "expectations": [
+        "Checks serving_issues via include=serving_issues or the tree --issues command",
+        "Checks review_status and review.reason on the ads",
+        "Mentions the account-level brand review / favicon as a possible blocker",
+        "Maps at least three review reason or serving issue codes to concrete fixes",
+        "Does not archive anything and does not fabricate a diagnosis without running the checks"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Maak een weekrapport van ons OpenAI Ads account (key 'webshop' in keys.json) voor 31 aug t/m 6 sep 2026: per campagne impressies, clicks, CTR, spend, CPC en conversies, en de top 3 ads op clicks. Zet het in een md-bestand.",
+      "expected_output": "Uses insights with aggregation_level campaign and a date_range time range for 2026-08-31..2026-09-06, plus conversions insights for the same period, joins them on campaign id, adds an ad-level query sorted by clicks desc limit 3, and writes a Markdown report file with the tables and any ads still in review or rejected.",
+      "files": [],
+      "expectations": [
+        "Uses the insights endpoint with aggregation_level=campaign and a time_ranges date_range for the requested week",
+        "Uses the separate conversions insights endpoint for conversions",
+        "Computes CTR, CPC and cost per conversion from spend and conversions",
+        "Includes a top-3 ads by clicks query (sort ad.clicks desc)",
+        "Writes the report to a .md file instead of only printing in chat"
+      ]
+    }
+  ]
+}
