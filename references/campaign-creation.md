@@ -47,8 +47,14 @@ the script converts dates to Unix seconds in the account timezone.
 ```bash
 oai adgroups create --campaign cmpn_... --name "Werkdruk en verzuim" --status paused \
   --billing click --max-bid 0.60 \
+  --utm "utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany%20NL&utm_content=Werkdruk%20en%20verzuim" \
   --hints-file ./hints.txt
 ```
+
+`--utm` is mandatory in our setup: it fills
+`landing_page_configuration.query_string_template` on the ad group, so
+every click gets the same UTM set without touching the ad URLs. See
+"Landing page configuration" below for the exact convention.
 
 `--hint` can be repeated; `--hints-file` takes one hint per line. Leave out
 `--max-bid` and `--strategy` for AutoBid. `--billing impression` with a CPM
@@ -62,7 +68,7 @@ oai upload --file ./card-1024.png                  # or --url https://...
 oai ads create --adgroup adgrp_... --name "Card A - grip op werkdruk" --status paused \
   --title "Grip op werkdruk in je team" \
   --body "Incompany training voor leidinggevenden. Praktisch en direct toepasbaar." \
-  --url "https://acme-hr.example/incompany/?utm_source=openai_ads&utm_medium=chat_card&utm_campaign=werkdruk" \
+  --url "https://acme-hr.example/incompany/" \
   --file-id file_...
 ```
 
@@ -82,17 +88,30 @@ usually takes minutes, sometimes longer.
 ## Landing page configuration
 
 `landing_page_configuration.query_string_template` at campaign, ad group or
-ad level appends a query string to every click URL. Useful for one UTM
-scheme on all ads:
+ad level appends a query string to every click URL.
+
+**House convention (always apply, no exceptions):** UTM tagging lives in
+these landing page query parameters, set on **every ad group**, and the
+ad `target_url` stays clean (no UTMs). Values:
+
+| Parameter | Value |
+| --- | --- |
+| `utm_source` | `chatgpt` |
+| `utm_medium` | `cpc` |
+| `utm_campaign` | the campaign name, URL-encoded |
+| `utm_content` | the ad group name, URL-encoded |
 
 ```bash
-oai campaigns update cmpn_... --json '{"landing_page_configuration":{"query_string_template":"utm_source=openai_ads&utm_campaign={{campaign.id}}"}}'
+oai adgroups create ... --utm "utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany%20NL&utm_content=Werkdruk%20en%20verzuim"
+# existing ad group:
+oai adgroups update adgrp_... --json '{"landing_page_configuration":{"query_string_template":"utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany%20NL&utm_content=Werkdruk%20en%20verzuim"}}'
 ```
 
-Template variables are not documented in the spec; if the API rejects a
-placeholder, fall back to static strings per ad. Never put reserved
-parameters in `target_url` (serving issue
-`reserved_query_params_present`).
+Encode names with `urllib.parse.quote(name, safe="")` (space → `%20`,
+`|` → `%7C`, `&` → `%26`). The spec documents no template variables such
+as `{{campaign.name}}`, so write the names as static strings and update
+the template when a campaign or ad group is renamed. Never put reserved
+parameters in `target_url` (serving issue `reserved_query_params_present`).
 
 ## Product-feed flow (catalog ads)
 

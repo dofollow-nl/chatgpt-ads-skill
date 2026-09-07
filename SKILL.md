@@ -125,8 +125,13 @@ countries or copy:
   Omitting targeting means all available locations.
 - Ad group context hints: 8 to 25 concrete phrases describing conversations,
   not keywords. See references/creative-and-context-hints.md.
-- Creative: title (≤50), body (≤100), landing URL with UTM parameters,
-  square image (1024x1024 PNG or JPEG is the safe choice).
+- Creative: title (≤50), body (≤100), a clean landing URL (no UTMs, see
+  below), square image (1024x1024 PNG or JPEG is the safe choice).
+- UTM tagging (house convention, always): set it in the landing page
+  query parameters (`landing_page_configuration.query_string_template`)
+  on every ad group, never inside `target_url`. Values:
+  `utm_source=chatgpt&utm_medium=cpc&utm_campaign=<campaign name>&utm_content=<ad group name>`,
+  names URL-encoded. See references/campaign-creation.md.
 - Bidding: `billing_event_type` impression or click. `--max-bid` alone is
   a fixed bid (`strategy` may be omitted); omit both `--max-bid` and
   `--strategy` for AutoBid; `--strategy maximize_clicks` or
@@ -144,13 +149,14 @@ oai_ads.py --account X campaigns create --name "Acme HR incompany" --status paus
   --lifetime 300 --bidding clicks --countries NL
 oai_ads.py --account X adgroups create --campaign cmpn_... --name "Werkdruk en verzuim" \
   --status paused --billing click --max-bid 0.60 \
+  --utm "utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany&utm_content=Werkdruk%20en%20verzuim" \
   --hint "user asks how to reduce work pressure in their team" \
   --hint "manager preparing a difficult conversation about absenteeism"
 oai_ads.py --account X upload --file ./card.png
 oai_ads.py --account X ads create --adgroup adgrp_... --name "Card A" --status paused \
   --title "Grip op werkdruk in je team" \
   --body "Incompany training voor leidinggevenden. Praktisch, direct toepasbaar." \
-  --url "https://acme-hr.example/incompany?utm_source=openai_ads" --file-id file_...
+  --url "https://acme-hr.example/incompany/" --file-id file_...
 ```
 
 Every create prints the full object. Surface `id`, `status` and, for ads,
@@ -214,9 +220,10 @@ client has issued one. Multi-request commands (`tree`, `insights`,
 `conversions events`) stop after the first request in dry-run because there
 is no response to walk. `create` and `update` also accept `--json '{...}'`
 or `--json-file` for fields the flags do not cover; JSON values win over
-flags. `--utm "utm_source=openai_ads&..."` on campaign, ad group or ad
-sets `landing_page_configuration.query_string_template`; per-ad UTMs in
-`--url` are the safer default.
+flags. `--utm "utm_source=chatgpt&utm_medium=cpc&..."` on campaign, ad group or ad
+sets `landing_page_configuration.query_string_template`. House rule: always
+on the ad group, with `utm_campaign=<campaign name>` and
+`utm_content=<ad group name>`; keep `--url` free of UTMs.
 
 ## Where to read next
 

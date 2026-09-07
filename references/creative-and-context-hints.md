@@ -77,10 +77,11 @@ Examples (a fictional HR firm, Acme HR, selling incompany training):
   failures.
 - Headline should repeat the card's promise. Form or call to action above
   the fold.
-- UTM parameters on `target_url`: `utm_source=openai_ads`,
-  `utm_medium=chat_card`, `utm_campaign=<campaign>`, `utm_content=<ad
-  name>`. GA4 will otherwise attribute the traffic to chatgpt.com referral
-  or direct.
+- No UTMs in `target_url`. Tagging goes in the ad group's landing page
+  query parameters: `utm_source=chatgpt`, `utm_medium=cpc`,
+  `utm_campaign=<campaign name>`, `utm_content=<ad group name>` (see
+  campaign-creation.md). GA4 will otherwise attribute the traffic to
+  chatgpt.com referral or direct.
 - Install the measurement pixel on the landing page and the thank-you page
   if conversions matter (see audiences-and-conversions.md).
 
