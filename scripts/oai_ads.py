@@ -261,6 +261,21 @@ def cmd_micros(c, a):
     print(to_micros(a.amount))
 
 
+def utm_value(name):
+    """House convention: spaces become underscores, only characters that break a
+    query string are percent-encoded. Keeps case as written."""
+    v = "_".join(name.strip().split())
+    return urllib.parse.quote(v, safe="-_.~:/,()!*'@$;=")
+
+
+def cmd_utm(c, a):
+    variant = a.variant.strip().upper()
+    if variant not in ("A", "B", "C"):
+        die("--variant must be A or B (C only when the user explicitly asks for a third ad)")
+    print("utm_source=chatgpt&utm_medium=cpc&utm_campaign=%s&utm_term=%s&utm_content=%s"
+          % (utm_value(a.campaign), utm_value(a.adgroup), variant))
+
+
 def cmd_geo(c, a):
     out(c.get("/geo_lookup/search", [("q", a.query), ("limit", str(a.limit))]))
 
@@ -730,6 +745,11 @@ def build_parser():
     s = sub.add_parser("micros", help="convert an amount to micros")
     s.add_argument("amount"); s.set_defaults(fn=cmd_micros)
 
+    s = sub.add_parser("utm", help="print the house UTM string for an ad (no key needed)")
+    s.add_argument("--campaign", required=True, help="campaign name"); s.add_argument("--adgroup", required=True, help="ad group name")
+    s.add_argument("--variant", required=True, help="A or B")
+    s.set_defaults(fn=cmd_utm)
+
     s = sub.add_parser("geo", help="search targetable locations")
     s.add_argument("query"); s.add_argument("--limit", type=int, default=10); s.set_defaults(fn=cmd_geo)
 
@@ -833,8 +853,8 @@ def build_parser():
 
 def main():
     args = build_parser().parse_args()
-    if args.cmd == "micros":
-        cmd_micros(None, args)
+    if args.cmd in ("micros", "utm"):
+        args.fn(None, args)
         return
     key = resolve_key(args)
     client = Client(key, args.base, dry_run=args.dry_run, verbose=args.verbose)

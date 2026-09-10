@@ -44,9 +44,16 @@ Patterns that work:
   enforces this; count before you write.
 - Title states the outcome or the offer; body states who it is for and one
   proof or specific. No exclamation-mark stacking, no ALL CAPS.
-- Match the landing page headline. Mismatch hurts relevance and review.
-- Two or three variants per ad group with different angles (problem,
-  outcome, social proof). Let the auction choose.
+- Stay as close as possible to the literal landing page copy: build titles
+  and bodies from the H1, USP lines, CTA and key sentences, shortened only
+  for the character limits. Do not invent claims that are not on the page
+  ("UWV pays", "since 1998") unless the client supplied them. Mismatch
+  hurts relevance and review, and the client cannot trace invented copy.
+- Always two variants per ad group, A and B, with different angles
+  (problem versus outcome, outcome versus proof), same landing page and
+  image. Name them `A - ...` and `B - ...`; `utm_content=A|B` separates
+  them in GA4. Let the auction and the GA4 numbers decide, then replace
+  the loser with a new B.
 - Dutch copy for Dutch targeting. Keep "je" versus "u" consistent with the
   client's tone of voice.
 
@@ -63,9 +70,11 @@ Examples (a fictional HR firm, Acme HR, selling incompany training):
 - Square. 1024x1024 PNG (JPEG also accepted) under 1 MB is the safe
   spec. Use `image_crop` on the ad (`--crop x,y,w,h` as fractions) when
   the source is not square instead of pre-cropping badly.
-- Simple subject, readable at thumbnail size, no small text, brand colour
-  present. Photos of people in the client's actual context outperform stock
-  abstractions for services.
+- Default choice: the header image of the landing page the ad points to,
+  cropped square (fetch the original from wp-content/uploads, not the
+  360px thumbnail). If that page has no header image, take the header of
+  its parent page. Fall back to a logo card only when the site has no
+  usable photo. Simple subject, readable at thumbnail size, no small text.
 - One upload can be reused across ads: keep the `file_id`.
 - Account favicon is separate: `upload --purpose account_favicon` then
   `brand --favicon-file-id`.
@@ -77,10 +86,11 @@ Examples (a fictional HR firm, Acme HR, selling incompany training):
   failures.
 - Headline should repeat the card's promise. Form or call to action above
   the fold.
-- No UTMs in `target_url`. Tagging goes in the ad group's landing page
-  query parameters: `utm_source=chatgpt`, `utm_medium=cpc`,
-  `utm_campaign=<campaign name>`, `utm_content=<ad group name>` (see
-  campaign-creation.md). GA4 will otherwise attribute the traffic to
+- No UTMs in `target_url`. Tagging goes in each ad's landing page query
+  parameters: `utm_source=chatgpt`, `utm_medium=cpc`,
+  `utm_campaign=<campaign name>`, `utm_term=<ad group name>`,
+  `utm_content=<A|B>`, spaces as underscores (see campaign-creation.md,
+  or run `oai utm`). GA4 will otherwise attribute the traffic to
   chatgpt.com referral or direct.
 - Install the measurement pixel on the landing page and the thank-you page
   if conversions matter (see audiences-and-conversions.md).

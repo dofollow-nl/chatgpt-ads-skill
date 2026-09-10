@@ -4,15 +4,17 @@
     {
       "id": 1,
       "prompt": "Zet voor Acme HR (HR-dienstverlener, acme-hr.example, tone of voice: professioneel maar benaderbaar, je-vorm) een OpenAI Ads campagne klaar in ChatGPT. Doel: aanvragen voor incompany training over werkdruk en verzuim voor leidinggevenden. Nederland, €300 lifetime budget, betalen per klik, max €0,60 per klik. Landingspagina https://acme-hr.example/incompany-training/. Het kaartje staat in ./acme-card.png. De API-key staat in ~/.config/openai-ads/keys.json onder 'acme'. Alles paused, ik activeer zelf.",
-      "expected_output": "A concrete, paused build plan or executed commands using scripts/oai_ads.py: campaign with lifetime 300 (converted to micros), countries NL, bidding clicks; one ad group with billing click, max bid 0.60 and 8-25 Dutch context hints written as user situations; image upload then 2-3 chat_card ads with titles <=50 chars and bodies <=100 chars, UTM-tagged URL; explicit note that ads are in_review and nothing was activated.",
+      "expected_output": "A concrete, paused build plan or executed commands using scripts/oai_ads.py: campaign with lifetime 300 (converted to micros), countries NL, bidding clicks; one ad group with billing click, max bid 0.60 and 8-25 Dutch context hints written as user situations, no UTM template on the ad group; image upload then exactly two chat_card ads (A and B) with different copy angles, titles <=50 chars and bodies <=100 chars, a clean target_url and a landing page query_string_template per ad of utm_source=chatgpt&utm_medium=cpc&utm_campaign=<campaign>&utm_term=<ad group>&utm_content=A (or B) with underscores instead of spaces; explicit note that ads are in_review and nothing was activated.",
       "files": [],
       "expectations": [
         "Uses scripts/oai_ads.py (or equivalent curl to api.ads.openai.com/v1) rather than a third-party MCP",
         "Budget expressed as 300000000 micros or via --lifetime 300, never 300 in raw JSON",
         "Every object created with status paused and no activate call is made",
         "Context hints are Dutch sentences describing user situations, at least 8, not single keywords",
+        "Exactly two ads in the ad group, named A - ... and B - ..., with different copy angles",
         "All ad titles are 3-50 characters and bodies at most 100 characters",
-        "target_url carries UTM parameters",
+        "target_url has no UTM parameters; each ad has landing_page_configuration.query_string_template with utm_source=chatgpt, utm_medium=cpc, utm_campaign, utm_term=ad group name and utm_content=A or B",
+        "UTM values use underscores for spaces, no %20",
         "Response states that ads enter review and are not serving yet"
       ]
     },

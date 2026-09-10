@@ -127,11 +127,15 @@ countries or copy:
   not keywords. See references/creative-and-context-hints.md.
 - Creative: title (≤50), body (≤100), a clean landing URL (no UTMs, see
   below), square image (1024x1024 PNG or JPEG is the safe choice).
+- Ads: always two per ad group, variant A and variant B, with different
+  copy (a different angle, not a word swap) and the same landing page.
+  That is the A/B test; `utm_content` tells them apart in GA4.
 - UTM tagging (house convention, always): set it in the landing page
   query parameters (`landing_page_configuration.query_string_template`)
-  on every ad group, never inside `target_url`. Values:
-  `utm_source=chatgpt&utm_medium=cpc&utm_campaign=<campaign name>&utm_content=<ad group name>`,
-  names URL-encoded. See references/campaign-creation.md.
+  on every ad, never inside `target_url` and not on the ad group. Values:
+  `utm_source=chatgpt&utm_medium=cpc&utm_campaign=<campaign name>&utm_term=<ad group name>&utm_content=<A|B>`,
+  spaces replaced by underscores (never `%20`). `oai_ads.py utm` builds
+  the string. See references/campaign-creation.md.
 - Bidding: `billing_event_type` impression or click. `--max-bid` alone is
   a fixed bid (`strategy` may be omitted); omit both `--max-bid` and
   `--strategy` for AutoBid; `--strategy maximize_clicks` or
@@ -149,14 +153,20 @@ oai_ads.py --account X campaigns create --name "Acme HR incompany" --status paus
   --lifetime 300 --bidding clicks --countries NL
 oai_ads.py --account X adgroups create --campaign cmpn_... --name "Werkdruk en verzuim" \
   --status paused --billing click --max-bid 0.60 \
-  --utm "utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany&utm_content=Werkdruk%20en%20verzuim" \
   --hint "user asks how to reduce work pressure in their team" \
   --hint "manager preparing a difficult conversation about absenteeism"
 oai_ads.py --account X upload --file ./card.png
-oai_ads.py --account X ads create --adgroup adgrp_... --name "Card A" --status paused \
+# utm needs no key: utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme_HR_incompany&utm_term=Werkdruk_en_verzuim&utm_content=A
+oai_ads.py --account X ads create --adgroup adgrp_... --name "A - Grip op werkdruk" --status paused \
   --title "Grip op werkdruk in je team" \
   --body "Incompany training voor leidinggevenden. Praktisch, direct toepasbaar." \
-  --url "https://acme-hr.example/incompany/" --file-id file_...
+  --url "https://acme-hr.example/incompany/" --file-id file_... \
+  --utm "$(oai_ads.py utm --campaign "Acme HR incompany" --adgroup "Werkdruk en verzuim" --variant A)"
+oai_ads.py --account X ads create --adgroup adgrp_... --name "B - Verzuimgesprekken" --status paused \
+  --title "Verzuimgesprekken die wél werken" \
+  --body "Training op locatie voor teamleiders. Vraag een voorstel aan." \
+  --url "https://acme-hr.example/incompany/" --file-id file_... \
+  --utm "$(oai_ads.py utm --campaign "Acme HR incompany" --adgroup "Werkdruk en verzuim" --variant B)"
 ```
 
 Every create prints the full object. Surface `id`, `status` and, for ads,
@@ -207,6 +217,7 @@ attribution numbers are preliminary.
 | Ads | `ads list [--adgroup ID]\|get\|create\|update\|activate\|pause\|archive\|preview` |
 | Image upload | `upload --url URL` or `upload --file PATH [--purpose account_favicon]` |
 | Geo lookup | `geo "Gelderland"` |
+| UTM string for an ad | `utm --campaign NAME --adgroup NAME --variant A\|B` (no key needed) |
 | Audiences | `audiences list\|get ID` |
 | Conversions | `conversions pixels\|events\|create-pixel\|create-event\|insights` |
 | Performance | `insights --scope ad_account\|campaign:ID\|adgroup:ID\|ad:ID --level ... --since --until` |
@@ -221,9 +232,10 @@ client has issued one. Multi-request commands (`tree`, `insights`,
 is no response to walk. `create` and `update` also accept `--json '{...}'`
 or `--json-file` for fields the flags do not cover; JSON values win over
 flags. `--utm "utm_source=chatgpt&utm_medium=cpc&..."` on campaign, ad group or ad
-sets `landing_page_configuration.query_string_template`. House rule: always
-on the ad group, with `utm_campaign=<campaign name>` and
-`utm_content=<ad group name>`; keep `--url` free of UTMs.
+sets `landing_page_configuration.query_string_template`. House rule: the
+full string on every ad, generated with `utm --campaign ... --adgroup ...
+--variant A|B` (no key needed, underscores for spaces); keep `--url` free
+of UTMs and leave the ad group template empty.
 
 ## Where to read next
 

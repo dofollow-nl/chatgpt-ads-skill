@@ -49,7 +49,9 @@ append `.md` to any page under https://developers.openai.com/ads/.
 | GET | `/ad_account` | `id, name, url, preview_url, status, timezone, currency_code, review{status, reason, screenshot_url}, account_integrity_review` |
 | POST | `/ad_account/brand` | body `{name?, url? (1–2048), favicon_file_id?}`; favicon comes from `POST /upload` with `purpose=account_favicon` |
 | POST | `/ad_account/activate`, `/ad_account/pause` | account-level kill switch |
-| GET/POST | `/ad_account/spend_limit_windows` | `{start_date, end_date (YYYY-MM-DD, end exclusive), amount_micros, name?, io_id?}`; edit at `/{window_id}`, delete at `/{window_id}/delete` |
+| GET/POST | `/ad_account/spend_limit_windows` | date range limits `{start_date, end_date (YYYY-MM-DD, end exclusive), amount_micros, name?, io_id?}`; edit at `/{window_id}`, delete at `/{window_id}/delete`. GET also returns `daily_limit`, `revision`, `earliest_daily_start_date`, `can_create_daily_limit`. Postpaid invoice accounts only; needs billing permission |
+| POST | `/ad_account/daily_spend_limit` | since 2026-09-09: daily allowance shared across campaigns, renews at midnight account time. `{amount_micros, expected_revision (revision from the GET above), start_date? (never today; defaults to earliest_daily_start_date), end_date? (exclusive, null = open)}`. Same endpoint edits an existing limit (omit start_date). Cannot overlap date range limits; a decrease below recorded spend is rejected |
+| POST | `/ad_account/daily_spend_limit/delete` | `{expected_revision}`; response `spend_limits.daily_limit: null` |
 | GET | `/ad_accounts` | only for partner/OAuth keys that span accounts |
 | GET | `/me` | opaque identifier of the authenticated user |
 | POST | `/api_keys` | create another key scoped to the same account |

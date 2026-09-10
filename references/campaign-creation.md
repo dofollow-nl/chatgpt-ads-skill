@@ -47,34 +47,43 @@ the script converts dates to Unix seconds in the account timezone.
 ```bash
 oai adgroups create --campaign cmpn_... --name "Werkdruk en verzuim" --status paused \
   --billing click --max-bid 0.60 \
-  --utm "utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany%20NL&utm_content=Werkdruk%20en%20verzuim" \
   --hints-file ./hints.txt
 ```
 
-`--utm` is mandatory in our setup: it fills
-`landing_page_configuration.query_string_template` on the ad group, so
-every click gets the same UTM set without touching the ad URLs. See
-"Landing page configuration" below for the exact convention.
+No `--utm` on the ad group: the UTM string carries the ad variant (A or
+B), so it lives on each ad. See "Landing page configuration" below.
 
 `--hint` can be repeated; `--hints-file` takes one hint per line. Leave out
 `--max-bid` and `--strategy` for AutoBid. `--billing impression` with a CPM
 style bid is the other option (60000 micros = €0.06 per impression in the
 official example, so impression bids are tiny numbers).
 
-3. Image, then ad.
+3. Image, then two ads: variant A and variant B.
 
 ```bash
 oai upload --file ./card-1024.png                  # or --url https://...
-oai ads create --adgroup adgrp_... --name "Card A - grip op werkdruk" --status paused \
+oai ads create --adgroup adgrp_... --name "A - Grip op werkdruk" --status paused \
   --title "Grip op werkdruk in je team" \
   --body "Incompany training voor leidinggevenden. Praktisch en direct toepasbaar." \
   --url "https://acme-hr.example/incompany/" \
-  --file-id file_...
+  --file-id file_... \
+  --utm "$(oai utm --campaign "Acme HR incompany NL" --adgroup "Werkdruk en verzuim" --variant A)"
+oai ads create --adgroup adgrp_... --name "B - Verzuimgesprekken" --status paused \
+  --title "Verzuimgesprekken die wél werken" \
+  --body "Training op locatie voor teamleiders in zorg en industrie. Vraag een voorstel aan." \
+  --url "https://acme-hr.example/incompany/" \
+  --file-id file_... \
+  --utm "$(oai utm --campaign "Acme HR incompany NL" --adgroup "Werkdruk en verzuim" --variant B)"
 ```
 
 The script refuses titles over 50 and bodies over 100 characters before
-sending. Make two or three ads per ad group with different angles; the
-auction picks the most relevant one.
+sending. **Always exactly two ads per ad group, A and B**, with genuinely
+different copy (another angle: problem versus outcome, outcome versus
+proof) and the same landing page and image. That is the A/B test;
+`utm_content=A` and `utm_content=B` separate them in GA4. Name the ads
+`A - ...` and `B - ...` so the tree reads the same way. Add a third only
+when the user explicitly asks; when one variant clearly loses, replace it
+with a new B rather than leaving it running.
 
 4. Check the tree.
 
@@ -91,27 +100,44 @@ usually takes minutes, sometimes longer.
 ad level appends a query string to every click URL.
 
 **House convention (always apply, no exceptions):** UTM tagging lives in
-these landing page query parameters, set on **every ad group**, and the
-ad `target_url` stays clean (no UTMs). Values:
+these landing page query parameters, set on **every ad** (Ads Manager
+shows the field per ad). The ad group and campaign templates stay empty,
+because the string carries the ad variant and the docs do not say whether
+a lower level merges with or replaces a higher one; one level avoids
+duplicate parameters either way. The ad `target_url` stays clean (no
+UTMs). Values:
 
 | Parameter | Value |
 | --- | --- |
 | `utm_source` | `chatgpt` |
 | `utm_medium` | `cpc` |
-| `utm_campaign` | the campaign name, URL-encoded |
-| `utm_content` | the ad group name, URL-encoded |
+| `utm_campaign` | the campaign name |
+| `utm_term` | the ad group name (the audience or theme it targets) |
+| `utm_content` | the ad variant: `A` or `B` |
+
+Formatting: spaces become underscores, never `%20`; keep the rest of the
+name as written (GA4 is case-sensitive, so be consistent); only `&`, `#`,
+`%`, `+` and `?` are percent-encoded. `oai utm` does exactly this and
+needs no API key:
 
 ```bash
-oai adgroups create ... --utm "utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany%20NL&utm_content=Werkdruk%20en%20verzuim"
-# existing ad group:
-oai adgroups update adgrp_... --json '{"landing_page_configuration":{"query_string_template":"utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme%20HR%20incompany%20NL&utm_content=Werkdruk%20en%20verzuim"}}'
+oai utm --campaign "Acme HR incompany NL" --adgroup "Werkdruk en verzuim" --variant A
+# utm_source=chatgpt&utm_medium=cpc&utm_campaign=Acme_HR_incompany_NL&utm_term=Werkdruk_en_verzuim&utm_content=A
+
+oai ads create ... --utm "$(oai utm --campaign "Acme HR incompany NL" --adgroup "Werkdruk en verzuim" --variant A)"
+# existing ad:
+oai ads update ad_... --utm "$(oai utm --campaign "Acme HR incompany NL" --adgroup "Werkdruk en verzuim" --variant B)"
 ```
 
-Encode names with `urllib.parse.quote(name, safe="")` (space → `%20`,
-`|` → `%7C`, `&` → `%26`). The spec documents no template variables such
-as `{{campaign.name}}`, so write the names as static strings and update
-the template when a campaign or ad group is renamed. Never put reserved
-parameters in `target_url` (serving issue `reserved_query_params_present`).
+Via the MCP: `query_string_template` on `ad_create`; for an existing ad
+pass `extra={"landing_page_configuration":{"query_string_template":"..."}}`
+to `ad_update`. Build the string with the same rules (underscores, five
+parameters, `utm_content` A or B).
+
+The spec documents no template variables such as `{{campaign.name}}`, so
+the names are static strings: update every ad's template when a campaign
+or ad group is renamed. Never put reserved parameters in `target_url`
+(serving issue `reserved_query_params_present`).
 
 ## Product-feed flow (catalog ads)
 

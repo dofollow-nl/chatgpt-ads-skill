@@ -16,6 +16,8 @@ Built by [dofollow](https://dofollow.nl), an online marketing agency in Arnhem, 
 
 Everything is created `paused` by default and activated only after explicit approval. Money is entered in account currency and converted to the integer micros the API expects.
 
+House conventions baked in: two ads per ad group (A and B, different copy) as a permanent A/B test, and UTM tagging on every ad via the landing page query string (`utm_source=chatgpt`, `utm_medium=cpc`, `utm_campaign`, `utm_term` = ad group, `utm_content` = A or B, underscores instead of spaces), never in `target_url`. Change the convention in `references/campaign-creation.md` if yours differs.
+
 ## Install
 
 ```bash
@@ -59,7 +61,8 @@ oai_ads.py --account x tree --issues
 oai_ads.py --account x campaigns create --name "Pilot NL" --lifetime 300 --bidding clicks --countries NL
 oai_ads.py --account x adgroups create --campaign cmpn_... --name "Topic" --billing click --max-bid 0.60 --hints-file hints.txt
 oai_ads.py --account x upload --file card.png
-oai_ads.py --account x ads create --adgroup adgrp_... --name "Card A" --title "..." --body "..." --url "https://..." --file-id file_...
+oai_ads.py --account x ads create --adgroup adgrp_... --name "A - ..." --title "..." --body "..." --url "https://..." --file-id file_... \
+  --utm "$(oai_ads.py utm --campaign "Pilot NL" --adgroup "Topic" --variant A)"
 oai_ads.py --account x insights --level campaign --since 2026-09-01 --until 2026-09-07 --table
 ```
 
