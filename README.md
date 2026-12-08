@@ -51,6 +51,7 @@ python3 scripts/oai_ads.py --account clientname account
 | `references/creative-and-context-hints.md` | How to write context hints, titles, bodies, images, landing pages, bidding starting points |
 | `references/audiences-and-conversions.md` | Custom audiences, pixel and Conversions API setup, oCPC |
 | `references/insights.md` | Reporting query grammar and a report template |
+| `references/field-learnings-doublesmart.md` | Field results from 22 advertisers (Doublesmart webinar): fit check, clicks versus conversions bidding, buyer-style hints, landing pages, titles, measuring the right phase |
 | `scripts/oai_ads.py` | Standard-library Python CLI wrapping the API, with `--dry-run` |
 | `evals/evals.json` | Test prompts with expectations for the skill-creator eval loop |
 

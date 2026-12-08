@@ -246,6 +246,7 @@ of UTMs and leave the ad group template empty.
 | Upload or use custom audiences, set up pixel or Conversions API, create event settings, run conversion-optimized campaigns | references/audiences-and-conversions.md |
 | Pull reports, segment by product/country/device, page through results | references/insights.md |
 | Check exact field names, enums, limits, serving-issue and review-reason codes, bulk jobs | references/api-reference.md |
+| Decide whether ChatGPT Ads fits a client, pick the conversion to optimise for, choose clicks versus conversions bidding, or back advice with field results (22 advertisers, Doublesmart webinar) | references/field-learnings-doublesmart.md |
 
 ## Safety
 
