@@ -31,8 +31,13 @@ Patterns that work:
   into separate ad groups if the creative differs.
 - Include the role of the person ("teamleider", "HR-adviseur",
   "ondernemer met 20 medewerkers") when the offer is B2B.
-- Cover the moment before the purchase, not just the purchase: questions
-  people ask ChatGPT while diagnosing the problem.
+- Describe a buyer, not someone with a question. Field data from 22
+  advertisers: hints describing someone about to buy or request cost
+  €1.60 per click with 22 conversions; knowledge-question and comparison
+  hints cost €3.01 and €3.31 with 0 conversions. Start from the buyer,
+  name a concrete product or situation, add a hard condition (delivery
+  time, no renovation) and keep it to 2 to 4 sentences. See
+  field-learnings-doublesmart.md for a worked example.
 - Mirror the client's existing search demand: top organic queries from
   Search Console and top GA4 landing pages are a cheap source of hints.
 - Exclude by omission. There is no negative hint; if a topic attracts the
